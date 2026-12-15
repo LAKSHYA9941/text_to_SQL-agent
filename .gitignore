@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.zip
+
+# Env and secrets
+.env
+.env.local
+*.pem
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Eval cache/results and local data
+backend/evals/cache/*.json
+backend/evals/results/*.json
+
+# Local Postgres data directory
+.pgdata/
+
+# OS
+.DS_Store
+Thumbs.db
+.freebuff

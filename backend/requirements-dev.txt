@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8,<9
+faker>=30,<40
+ruff>=0.6,<1
