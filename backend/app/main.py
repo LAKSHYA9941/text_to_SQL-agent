@@ -308,8 +308,9 @@ def health() -> dict[str, Any]:
 
         conn = psycopg.connect(settings.read_database_url, connect_timeout=2)
         conn.close()
-    except Exception:
+    except Exception as exc:
         db_status = "down"
+        log.warning("health db check failed: %s: %s", type(exc).__name__, exc)
     return {
         "status": "ok",
         "db": db_status,
