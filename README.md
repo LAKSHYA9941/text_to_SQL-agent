@@ -32,7 +32,9 @@ credentials. See [Evals](#evals) and [Deploy](#deploy-aws-lambda--vercel).
 - **Frontend** (`frontend`): Vite + React one-page app with tabs
   **Demo DB / Paste schema / Connect my DB**, streaming status, SQL panel with
   highlighting and copy, results table, explanation, feedback, footer metadata.
-- **CI** (`.github/workflows/ci.yml`): ruff + pytest against Postgres + frontend build.
+- **CI/CD** (`.github/workflows/ci.yml`): ruff + pytest against Postgres + gold SQL eval check
+  + frontend build; on `main`, triggers Render and/or Vercel deploy hooks when repo secrets
+  `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` are set.
 
 ---
 
