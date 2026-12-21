@@ -33,8 +33,10 @@ credentials. See [Evals](#evals) and [Deploy](#deploy-aws-lambda--vercel).
   **Demo DB / Paste schema / Connect my DB**, streaming status, SQL panel with
   highlighting and copy, results table, explanation, feedback, footer metadata.
 - **CI/CD** (`.github/workflows/ci.yml`): ruff + pytest against Postgres + gold SQL eval check
-  + frontend build; on `main`, triggers Render and/or Vercel deploy hooks when repo secrets
-  `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` are set.
+  + frontend build on every push and pull request; on `main`, after tests pass, triggers the
+  Render deploy hook when `backend/` changes and the Vercel deploy hook when `frontend/`
+  changes (repo secrets `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL`). A manual run
+  deploys both.
 
 ---
 

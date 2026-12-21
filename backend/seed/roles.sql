@@ -1,18 +1,24 @@
 -- Read-only role for the agent. Run as a database owner/superuser.
--- Change the password and the database name before using this outside local dev.
+-- seed.py replaces __AGENT_RO_PASSWORD__ with AGENT_RO_PASSWORD
+-- (local default: agent_ro_password). Use a strong password outside local dev.
 
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'agent_ro') THEN
-    CREATE ROLE agent_ro LOGIN PASSWORD 'agent_ro_password';
+    CREATE ROLE agent_ro LOGIN PASSWORD '__AGENT_RO_PASSWORD__';
   ELSE
-    ALTER ROLE agent_ro WITH LOGIN PASSWORD 'agent_ro_password';
+    ALTER ROLE agent_ro WITH LOGIN PASSWORD '__AGENT_RO_PASSWORD__';
   END IF;
 END
 $$;
 
--- Local Docker database is named "shop". Change this line if your database has another name.
-GRANT CONNECT ON DATABASE shop TO agent_ro;
+-- Grant CONNECT on the current database (shop locally, neondb on Neon).
+DO $$
+BEGIN
+  EXECUTE format('GRANT CONNECT ON DATABASE %I TO agent_ro', current_database());
+END
+$$;
+
 GRANT USAGE ON SCHEMA public TO agent_ro;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO agent_ro;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO agent_ro;

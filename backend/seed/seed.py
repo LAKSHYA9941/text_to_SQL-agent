@@ -55,7 +55,10 @@ def main() -> int:
     today = date.today()
 
     schema_sql = (here / "schema.sql").read_text(encoding="utf-8")
-    roles_sql = (here / "roles.sql").read_text(encoding="utf-8")
+    ro_password = os.getenv("AGENT_RO_PASSWORD", "agent_ro_password").replace("'", "''")
+    roles_sql = (here / "roles.sql").read_text(encoding="utf-8").replace(
+        "__AGENT_RO_PASSWORD__", ro_password
+    )
 
     with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
         if "--if-empty" in sys.argv:

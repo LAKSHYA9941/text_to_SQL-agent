@@ -74,17 +74,43 @@ jobs:
 
   deploy:
     needs: [backend, frontend]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
       VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Find changed areas
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ] || [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! files=$(git diff --name-only "$BEFORE" "$AFTER" 2>/dev/null); then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          backend=false
+          frontend=false
+          if echo "$files" | grep -qE '^(backend/|\.github/workflows/ci\.yml$)'; then backend=true; fi
+          if echo "$files" | grep -qE '^(frontend/|\.github/workflows/ci\.yml$)'; then frontend=true; fi
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
       - name: Trigger Render deploy
-        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        if: steps.changes.outputs.backend == 'true' && env.RENDER_DEPLOY_HOOK_URL != ''
         run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
       - name: Trigger Vercel deploy
-        if: env.VERCEL_DEPLOY_HOOK_URL != ''
+        if: steps.changes.outputs.frontend == 'true' && env.VERCEL_DEPLOY_HOOK_URL != ''
         run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL" > /dev/null
       - name: No deploy hook configured
         if: env.RENDER_DEPLOY_HOOK_URL == '' && env.VERCEL_DEPLOY_HOOK_URL == ''

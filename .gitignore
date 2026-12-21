@@ -29,3 +29,4 @@ backend/evals/results/*.json
 .DS_Store
 Thumbs.db
 .freebuff
+.neon
