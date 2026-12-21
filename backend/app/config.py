@@ -81,11 +81,11 @@ def get_settings() -> Settings:
         if part.isdigit():
             ports.add(int(part))
     return Settings(
-        database_url=os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/shop"),
+        database_url=os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/shop").strip(),
         read_database_url=os.getenv(
             "READ_AGENT_RO_URL", "postgresql://agent_ro:agent_ro_password@localhost:5432/shop"
-        ),
-        meta_database_url=os.getenv("META_DATABASE_URL", ""),
+        ).strip(),
+        meta_database_url=os.getenv("META_DATABASE_URL", "").strip(),
         prompt_version=os.getenv("PROMPT_VERSION", "v2").strip() or "v2",
         api_key=os.getenv("API_KEY", ""),
         enable_byod=_bool("ENABLE_BYOD", True),
